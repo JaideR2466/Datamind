@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataMind AI | Transforma Datos de Excel y CSV en Decisiones Claras</title>
+  <meta name="description" content="Agente inteligente de análisis de datos en español. Carga archivos Excel y CSV, limpia errores automáticamente, genera gráficas interactivas y consulta un asistente conversacional." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#040711',
+            surface: '#0a1020',
+            elevated: '#101930',
+          },
+          boxShadow: {
+            'glow-cyan': '0 0 30px -5px rgba(34, 211, 238, 0.35)',
+            'glow-indigo': '0 0 35px -5px rgba(99, 102, 241, 0.3)',
+            'glow-emerald': '0 0 25px -5px rgba(16, 185, 129, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #040711;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Fondo sutil de cuadrícula tecnológica */
+    .bg-grid-pattern {
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+    }
+
+    .glass-nav {
+      background: rgba(4, 7, 17, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .tech-card {
+      background: linear-gradient(160deg, rgba(16, 25, 48, 0.82) 0%, rgba(8, 13, 26, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .tech-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(34, 211, 238, 0.38);
+      box-shadow: 0 18px 40px -15px rgba(6, 182, 212, 0.22);
+    }
+
+    .gradient-headline {
+      background: linear-gradient(125deg, #ffffff 10%, #67e8f9 48%, #34d399 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-accent-text {
+      background: linear-gradient(90deg, #22d3ee, #818cf8, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-primary-agent {
+      background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
+      color: #031117;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary-agent:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* Animaciones suaves */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float-slow {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes pulseBar {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .pipeline-step-active {
+      border-color: rgba(34, 211, 238, 0.65) !important;
+      background: rgba(6, 182, 212, 0.12) !important;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.18);
+    }
+
+    /* Revelado al hacer scroll */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="bg-grid-pattern antialiased selection:bg-cyan-400/25 selection:text-cyan-200">
+
+  <!-- Luces ambientales de fondo -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+    <div class="absolute -top-36 left-1/2 -translate-x-1/2 w-[760px] h-[420px] rounded-full bg-cyan-500/10 blur-[120px]"></div>
+    <div class="absolute top-[38%] -left-24 w-[420px] h-[420px] rounded-full bg-indigo-600/10 blur-[130px]"></div>
+    <div class="absolute bottom-10 right-0 w-[440px] h-[440px] rounded-full bg-emerald-500/10 blur-[130px]"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NAVBAR FIJA                                                           -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-50 glass-nav">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 via-indigo-500 to-emerald-400 p-[1.5px] shadow-glow-cyan">
+          <div class="w-full h-full bg-void rounded-[10px] flex items-center justify-center">
+            <i class="fa-solid fa-brain text-cyan-300 text-base group-hover:scale-110 transition-transform"></i>
+          </div>
+        </div>
+        <span class="font-display font-extrabold text-lg tracking-tight text-white">
+          DataMind <span class="gradient-accent-text">AI</span>
+        </span>
+      </a>
+
+      <!-- Enlaces de navegación (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-6 text-xs font-medium text-slate-300">
+        <a href="#beneficios" class="hover:text-cyan-300 transition-colors">Beneficios</a>
+        <a href="#como-funciona" class="hover:text-cyan-300 transition-colors">Cómo Funciona</a>
+        <a href="#tecnologias" class="hover:text-cyan-300 transition-colors">Tecnologías</a>
+        <a href="#publico-objetivo" class="hover:text-cyan-300 transition-colors">Público Objetivo</a>
+        <a href="#impacto" class="hover:text-cyan-300 transition-colors">Impacto</a>
+      </nav>
+
+      <!-- CTA Principal + Menú Móvil -->
+      <div class="flex items-center gap-2.5">
+        <a href="./index.html" class="btn-primary-agent px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 shadow-glow-emerald">
+          <i class="fa-solid fa-sparkles"></i>
+          <span>Abrir Agente AI</span>
+        </a>
+        <button id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Abrir menú" class="lg:hidden w-9 h-9 rounded-xl bg-surface border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center">
+          <i id="mobileMenuIcon" class="fa-solid fa-bars text-sm"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú Desplegable Móvil -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-surface/95 border-b border-slate-800 px-4 py-4 space-y-2.5 text-sm text-slate-300">
+      <a href="#beneficios" onclick="closeMobileMenu()" class="block py-1.5 hover:text-cyan-300">Beneficios y Funcionalidades</a>
+      <a href="#como-funciona" onclick="closeMobileMenu()" class="block py-1.5 hover:text-cyan-300">Cómo Funciona (5 Etapas)</a>
+      <a href="#tecnologias" onclick="closeMobileMenu()" class="block py-1.5 hover:text-cyan-300">Tecnologías y Roadmap</a>
+      <a href="#publico-objetivo" onclick="closeMobileMenu()" class="block py-1.5 hover:text-cyan-300">Público Objetivo</a>
+      <a href="#impacto" onclick="closeMobileMenu()" class="block py-1.5 hover:text-cyan-300">Impacto y Beneficios</a>
+      <div class="pt-2 border-t border-slate-800">
+        <a href="./index.html" class="w-full btn-primary-agent py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Lanzar Agente Interactivo (index.html)
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HERO SECTION                                                          -->
+  <!-- ===================================================================== -->
+  <section id="top" class="pt-28 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+      <!-- Columna Izquierda: Propuesta de Valor y CTAs -->
+      <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-cyan-300 text-xs font-mono">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>AGENTE INTELIGENTE DE ANÁLISIS DE DATOS</span>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl xl:text-[3.35rem] font-extrabold tracking-tight leading-[1.12] gradient-headline">
+          Transforma datos de Excel y CSV en decisiones claras con un agente conversacional
+        </h1>
+
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
+          <strong class="text-white">DataMind AI</strong> limpia valores vacíos y duplicados automáticamente, calcula estadísticas clave, genera gráficas interactivas y responde preguntas sobre tus datos en segundos—sin necesidad de ser experto en estadística.
+        </p>
+
+        <!-- Botones CTA -->
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-1">
+          <a href="./index.html" class="w-full sm:w-auto btn-primary-agent px-6 py-3.5 rounded-xl text-sm font-extrabold flex items-center justify-center gap-2.5 shadow-glow-emerald">
+            <i class="fa-solid fa-rocket"></i>
+            <span>Probar DataMind AI ahora</span>
+          </a>
+          <a href="#como-funciona" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-elevated/90 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400/40 text-slate-200 text-sm font-semibold flex items-center justify-center gap-2 transition-all">
+            <i class="fa-solid fa-diagram-project text-cyan-400"></i>
+            <span>Ver cómo funciona</span>
+          </a>
+        </div>
+
+        <!-- Micro-indicadores de confianza -->
+        <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs text-slate-400 font-mono">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-400"></i> Soporta .XLSX, .XLS y .CSV</span>
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-cyan-400"></i> Limpieza automática</span>
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-check text-indigo-400"></i> Chat IA en español</span>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Panel Visual Interactivo Simulado -->
+      <div class="lg:col-span-6">
+        <div class="tech-card rounded-3xl p-5 sm:p-6 border border-cyan-500/25 shadow-glow-indigo relative animate-float-slow">
+          <!-- Cabecera de ventana simulada -->
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400/80"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400/80"></span>
+              <span class="ml-2 text-xs font-mono text-slate-400">datamind_pipeline.live</span>
+            </div>
+            <button onclick="cycleHeroSimulation()" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 transition-colors cursor-pointer">
+              <i class="fa-solid fa-rotate mr-1"></i> Simular paso
+            </button>
+          </div>
+
+          <!-- Flujo Visual Interactivo: CSV/Excel -> Limpieza -> Estadísticas y Gráficas -> Insights & Chat -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+            <div id="sim-step-0" onclick="setHeroStep(0)" class="pipeline-step-active cursor-pointer rounded-xl p-2.5 bg-slate-900/80 border border-slate-800 text-center transition-all">
+              <i class="fa-solid fa-file-excel text-emerald-400 text-sm mb-1 block"></i>
+              <span class="text-[11px] font-semibold text-white block">1. Excel / CSV</span>
+              <span class="text-[10px] text-slate-400">Ingesta</span>
+            </div>
+            <div id="sim-step-1" onclick="setHeroStep(1)" class="cursor-pointer rounded-xl p-2.5 bg-slate-900/80 border border-slate-800 text-center transition-all">
+              <i class="fa-solid fa-broom text-cyan-400 text-sm mb-1 block"></i>
+              <span class="text-[11px] font-semibold text-white block">2. Limpieza</span>
+              <span class="text-[10px] text-slate-400">Nulos y dup.</span>
+            </div>
+            <div id="sim-step-2" onclick="setHeroStep(2)" class="cursor-pointer rounded-xl p-2.5 bg-slate-900/80 border border-slate-800 text-center transition-all">
+              <i class="fa-solid fa-chart-column text-indigo-400 text-sm mb-1 block"></i>
+              <span class="text-[11px] font-semibold text-white block">3. Gráficas</span>
+              <span class="text-[10px] text-slate-400">Estadística</span>
+            </div>
+            <div id="sim-step-3" onclick="setHeroStep(3)" class="cursor-pointer rounded-xl p-2.5 bg-slate-900/80 border border-slate-800 text-center transition-all">
+              <i class="fa-solid fa-comments text-emerald-300 text-sm mb-1 block"></i>
+              <span class="text-[11px] font-semibold text-white block">4. Insights & Chat</span>
+              <span class="text-[10px] text-slate-400">IA Conversa</span>
+            </div>
+          </div>
+
+          <!-- Detalle dinámico del paso seleccionado -->
+          <div id="simDetailCard" class="rounded-2xl bg-void/90 border border-slate-800/90 p-4 space-y-3">
+            <!-- Se actualiza vía JS -->
+          </div>
+
+          <!-- Enlace directo al agente real -->
+          <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-400">¿Listo con tus propios archivos?</span>
+            <a href="./index.html" class="text-cyan-300 hover:text-emerald-300 font-semibold inline-flex items-center gap-1.5 transition-colors">
+              Ir al Agente en Vivo <i class="fa-solid fa-arrow-right text-[11px]"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- PROBLEMA VS. SOLUCIÓN                                                 -->
+  <!-- ===================================================================== -->
+  <section id="beneficios" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-12 reveal-on-scroll">
+      <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">El Cambio de Paradigma</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-2">
+        Del análisis manual propenso a errores a <span class="gradient-accent-text">respuestas inmediatas</span>
+      </h2>
+      <p class="text-slate-400 text-sm sm:text-base mt-3">
+        DataMind AI elimina las fricciones tradicionales al trabajar con hojas de cálculo y grandes conjuntos de datos.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 reveal-on-scroll">
+      <!-- Columna Problema -->
+      <div class="tech-card rounded-2xl p-6 sm:p-7 border-rose-500/20">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center">
+            <i class="fa-solid fa-circle-xmark text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-lg font-bold text-white">Análisis Tradicional Manual</h3>
+            <p class="text-xs text-rose-300/80">Lento, fragmentado y riesgoso</p>
+          </div>
+        </div>
+
+        <ul class="space-y-3.5 text-xs sm:text-sm text-slate-300">
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-void/60 border border-slate-800/80">
+            <i class="fa-solid fa-clock text-rose-400 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Análisis manual lento:</strong> Horas revisando fórmulas, filtros y tablas dinámicas antes de obtener una conclusión.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-void/60 border border-slate-800/80">
+            <i class="fa-solid fa-clone text-amber-400 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Valores vacíos y duplicados ocultos:</strong> Registros repetidos o celdas nulas que distorsionan promedios y totales.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-void/60 border border-slate-800/80">
+            <i class="fa-solid fa-triangle-exclamation text-rose-400 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Errores al organizar datos:</strong> Desajustes de formato o inconsistencias que pasan desapercibidos.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-void/60 border border-slate-800/80">
+            <i class="fa-solid fa-eye-slash text-amber-400 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Decisiones a ciegas:</strong> Dificultad para detectar tendencias o respaldar estrategias con evidencia clara.</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Columna Solución DataMind AI -->
+      <div class="tech-card rounded-2xl p-6 sm:p-7 border-emerald-500/25 bg-gradient-to-b from-emerald-950/15 to-void/80">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+            <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
+          </div>
+          <div>
+            <h3 class="font-display text-lg font-bold text-white">Con DataMind AI</h3>
+            <p class="text-xs text-emerald-300">Automatizado, preciso y conversacional</p>
+          </div>
+        </div>
+
+        <ul class="space-y-3.5 text-xs sm:text-sm text-slate-200">
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20">
+            <i class="fa-solid fa-bolt text-emerald-400 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Procesamiento instantáneo:</strong> Carga archivos Excel y CSV y calcula indicadores estadísticos en segundos.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20">
+            <i class="fa-solid fa-shield-check text-cyan-400 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Limpieza inteligente automática:</strong> Diagnostica duplicados, nulos e inconsistencias y los depura con un clic.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20">
+            <i class="fa-solid fa-chart-pie text-indigo-400 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Visualizaciones listas para presentar:</strong> Gráficas interactivas y métricas claras sin configurar hojas complejas.</span>
+          </li>
+          <li class="flex items-start gap-3 p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20">
+            <i class="fa-solid fa-robot text-emerald-300 mt-0.5 shrink-0"></i>
+            <span><strong class="text-white">Asistente conversacional y recomendaciones:</strong> Pregunta en lenguaje natural y obtén conclusiones accionables.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FLUJO DE 5 ETAPAS (¿CÓMO FUNCIONA?)                                    -->
+  <!-- ===================================================================== -->
+  <section id="como-funciona" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-12 reveal-on-scroll">
+      <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Arquitectura Operativa</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-2">
+        ¿Cómo funciona DataMind AI en 5 etapas?
+      </h2>
+      <p class="text-slate-400 text-sm sm:text-base mt-3">
+        Un flujo continuo que lleva tus archivos crudos desde la carga inicial hasta las recomendaciones estratégicas.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 reveal-on-scroll">
+      <!-- Etapa 1 -->
+      <div class="tech-card rounded-2xl p-5 relative border-t-2 border-t-cyan-400">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-md">01</span>
+          <i class="fa-solid fa-file-import text-cyan-400 text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base">Entrada</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          El usuario carga un archivo en formato Excel o CSV con su información de trabajo, estudio o negocio.
+        </p>
+      </div>
+
+      <!-- Etapa 2 -->
+      <div class="tech-card rounded-2xl p-5 relative border-t-2 border-t-indigo-400">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono text-xs font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md">02</span>
+          <i class="fa-solid fa-sliders text-indigo-400 text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base">Procesamiento</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          El sistema organiza los datos, detecta tipos de variables y limpia registros vacíos, duplicados o inconsistentes.
+        </p>
+      </div>
+
+      <!-- Etapa 3 -->
+      <div class="tech-card rounded-2xl p-5 relative border-t-2 border-t-emerald-400">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md">03</span>
+          <i class="fa-solid fa-calculator text-emerald-400 text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base">Análisis</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          Calcula estadísticas descriptivas, promedios, mínimos, máximos, dispersión y patrones relevantes.
+        </p>
+      </div>
+
+      <!-- Etapa 4 -->
+      <div class="tech-card rounded-2xl p-5 relative border-t-2 border-t-sky-400">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono text-xs font-bold text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-md">04</span>
+          <i class="fa-solid fa-brain text-sky-400 text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base">Interpretación</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          La IA explica el significado de las métricas y responde preguntas directas mediante el asistente conversacional.
+        </p>
+      </div>
+
+      <!-- Etapa 5 -->
+      <div class="tech-card rounded-2xl p-5 relative border-t-2 border-t-teal-300">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-mono text-xs font-bold text-teal-300 bg-teal-500/10 px-2.5 py-1 rounded-md">05</span>
+          <i class="fa-solid fa-chart-line text-teal-300 text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base">Resultados</h3>
+        <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+          Presenta gráficas interactivas, conclusiones claras, reportes y recomendaciones para tomar decisiones.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FUNCIONALIDADES PRINCIPALES Y OBJETIVOS CLAVE                         -->
+  <!-- ===================================================================== -->
+  <section class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 reveal-on-scroll">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-widest text-indigo-400">Capacidades y Objetivos</span>
+        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-2">
+          Funcionalidades diseñadas para decidir con confianza
+        </h2>
+      </div>
+      <a href="./index.html" class="text-xs sm:text-sm font-semibold text-cyan-300 hover:text-emerald-300 inline-flex items-center gap-2 shrink-0">
+        <span>Explorar todas en el agente</span>
+        <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 reveal-on-scroll">
+      <div class="tech-card rounded-2xl p-6">
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-file-csv text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base mb-1.5">Carga de Archivos Excel y CSV</h3>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Importa fácilmente hojas de cálculo y archivos delimitados para iniciar el análisis sin configuraciones complejas.
+        </p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-6">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-broom-ball text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base mb-1.5">Detección de Vacíos, Duplicados e Inconsistencias</h3>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Identifica celdas vacías, registros repetidos y anomalías de formato para garantizar datos confiables antes de analizar.
+        </p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-6">
+        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-square-root-variable text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base mb-1.5">Análisis Estadístico Automatizado</h3>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Calcula promedios, mínimos, máximos, desviación estándar y tendencias clave de forma inmediata.
+        </p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-6">
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-chart-bar text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base mb-1.5">Gráficas Interactivas (Chart.js / Plotly)</h3>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Genera visualizaciones dinámicas e indicadores automáticos para comparar variables y entender comportamientos.
+        </p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-6">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-message-bot text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base mb-1.5">Asistente Conversacional</h3>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Haz preguntas directas sobre tus datos en lenguaje natural y recibe explicaciones claras al instante.
+        </p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-6">
+        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-file-lines text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-base mb-1.5">Reportes y Recomendaciones</h3>
+        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          Resume los resultados en informes claros y ofrece recomendaciones prácticas para mejorar procesos o decisiones.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- STACK TECNOLÓGICO Y ROADMAP                                           -->
+  <!-- ===================================================================== -->
+  <section id="tecnologias" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-12 reveal-on-scroll">
+      <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Stack y Evolución</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-2">
+        Tecnologías actuales y roadmap de expansión
+      </h2>
+      <p class="text-slate-400 text-sm sm:text-base mt-3">
+        La versión actual opera con tecnologías web ágiles y está diseñada para escalar hacia analítica avanzada y Machine Learning.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal-on-scroll">
+      <!-- Stack Actual (6 cols) -->
+      <div class="lg:col-span-6 tech-card rounded-2xl p-6 border-emerald-500/25">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-check-circle text-emerald-400"></i> Stack Actual (Versión Web)
+          </h3>
+          <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            ACTIVO
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 font-mono text-xs">
+                <th class="py-2.5 pr-3">Tecnología</th>
+                <th class="py-2.5">Aplicación</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-slate-200">
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-cyan-300 whitespace-nowrap">HTML, CSS y JavaScript</td>
+                <td class="py-3 text-slate-300">Interfaz web responsiva, procesamiento y lógica en cliente.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-cyan-300 whitespace-nowrap">Chart.js</td>
+                <td class="py-3 text-slate-300">Visualización interactiva de estadísticas y tendencias.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-semibold text-cyan-300 whitespace-nowrap">Netlify</td>
+                <td class="py-3 text-slate-300">Publicación y alojamiento continuo de la plataforma.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tecnologías y Mejoras Futuras (6 cols) -->
+      <div class="lg:col-span-6 tech-card rounded-2xl p-6 border-indigo-500/25">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-compass text-indigo-400"></i> Próximas Tecnologías y Mejoras
+          </h3>
+          <span class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+            ROADMAP
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-void/70 border border-slate-800">
+            <strong class="text-white block">Python, Pandas y Streamlit</strong>
+            <span class="text-slate-400">Procesamiento avanzado y apps científicas.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-void/70 border border-slate-800">
+            <strong class="text-white block">Scikit-learn y API de IA</strong>
+            <span class="text-slate-400">Anomalías, patrones y lenguaje natural.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-void/70 border border-slate-800">
+            <strong class="text-white block">Análisis Predictivo y PDF</strong>
+            <span class="text-slate-400">Proyecciones e informes descargables en PDF.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-void/70 border border-slate-800">
+            <strong class="text-white block">BD Externas y Multi-archivo</strong>
+            <span class="text-slate-400">Conexión a bases de datos y comparativas.</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">
+          También se contemplan módulos de ventas y finanzas, archivos de mayor tamaño y gráficos personalizados por instrucción.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ¿A QUIÉN ESTÁ DIRIGIDO? E IMPACTO Y BENEFICIOS                        -->
+  <!-- ===================================================================== -->
+  <section id="publico-objetivo" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="text-center max-w-3xl mx-auto mb-12 reveal-on-scroll">
+      <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">Audiencia y Alcance</span>
+      <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mt-2">
+        ¿A quién está dirigido DataMind AI?
+      </h2>
+      <p class="text-slate-400 text-sm sm:text-base mt-3">
+        Creado para acercar el análisis inteligente de información a perfiles académicos, operativos y estratégicos.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-16 reveal-on-scroll">
+      <div class="tech-card rounded-2xl p-5 text-center">
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-graduation-cap text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm">Estudiantes Universitarios</h3>
+        <p class="text-xs text-slate-400 mt-1.5">Aprende estadística y analiza datos de proyectos o tesis.</p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-5 text-center">
+        <div class="w-11 h-11 rounded-xl bg-indigo-500/15 text-indigo-300 flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-microscope text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm">Docentes e Investigadores</h3>
+        <p class="text-xs text-slate-400 mt-1.5">Explora resultados experimentales y métricas académicas.</p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-5 text-center">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-briefcase text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm">Empresas y Emprendimientos</h3>
+        <p class="text-xs text-slate-400 mt-1.5">Monitorea ventas, clientes, inventarios y desempeño.</p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-5 text-center">
+        <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-300 flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-chart-line text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm">Analistas de Datos</h3>
+        <p class="text-xs text-slate-400 mt-1.5">Acelera diagnósticos iniciales, limpieza y visualización.</p>
+      </div>
+
+      <div class="tech-card rounded-2xl p-5 text-center sm:col-span-2 lg:col-span-1">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center mx-auto mb-3">
+          <i class="fa-solid fa-table text-lg"></i>
+        </div>
+        <h3 class="font-display font-bold text-white text-sm">Usuarios de Excel</h3>
+        <p class="text-xs text-slate-400 mt-1.5">Interpreta grandes volúmenes de datos sin fórmulas complejas.</p>
+      </div>
+    </div>
+
+    <!-- Impacto y Beneficios -->
+    <div id="impacto" class="pt-4 reveal-on-scroll">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">Valor Generado</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1.5">
+          Impacto y Beneficios Clave
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="tech-card rounded-2xl p-5 border-l-2 border-l-cyan-400">
+          <h3 class="font-display font-bold text-cyan-300 text-sm uppercase tracking-wider mb-1.5">Académico</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Facilita el aprendizaje práctico del análisis de datos y la estadística mediante ejemplos visuales.
+          </p>
+        </div>
+
+        <div class="tech-card rounded-2xl p-5 border-l-2 border-l-emerald-400">
+          <h3 class="font-display font-bold text-emerald-300 text-sm uppercase tracking-wider mb-1.5">Empresarial</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Ayuda a interpretar información sobre ventas, inventarios, clientes y rendimiento operativo.
+          </p>
+        </div>
+
+        <div class="tech-card rounded-2xl p-5 border-l-2 border-l-indigo-400">
+          <h3 class="font-display font-bold text-indigo-300 text-sm uppercase tracking-wider mb-1.5">Tecnológico</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Integra programación, inteligencia artificial, procesamiento de datos y visualización interactiva.
+          </p>
+        </div>
+
+        <div class="tech-card rounded-2xl p-5 border-l-2 border-l-teal-300">
+          <h3 class="font-display font-bold text-teal-300 text-sm uppercase tracking-wider mb-1.5">Social</h3>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Acerca herramientas de análisis de información a personas que no son expertas en tecnología.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- CTA FINAL                                                             -->
+  <!-- ===================================================================== -->
+  <section class="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+    <div class="tech-card rounded-3xl p-8 sm:p-12 text-center border-cyan-400/30 shadow-glow-cyan relative overflow-hidden reveal-on-scroll">
+      <div class="relative z-10 max-w-2xl mx-auto space-y-5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono">
+          <i class="fa-solid fa-bolt"></i> LISTO PARA USAR EN TU NAVEGADOR
+        </span>
+        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white">
+          Convierte tus hojas de cálculo en decisiones claras hoy mismo
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base">
+          Abre el agente interactivo en <code class="font-mono text-cyan-300">index.html</code>, carga un archivo Excel o CSV o prueba con los datasets incluidos.
+        </p>
+        <div class="pt-2">
+          <a href="./index.html" class="btn-primary-agent px-7 py-4 rounded-xl text-sm sm:text-base font-extrabold inline-flex items-center gap-2.5 shadow-glow-emerald">
+            <i class="fa-solid fa-play"></i>
+            <span>Lanzar DataMind AI</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-slate-800/80 bg-void/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-slate-400">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center">
+          <i class="fa-solid fa-brain text-sm"></i>
+        </div>
+        <div>
+          <span class="font-display font-bold text-white text-sm">DataMind AI</span>
+          <p class="text-[11px] text-slate-500">Agente Inteligente para Análisis de Datos • Proyecto DataMind AI</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-5">
+        <a href="#beneficios" class="hover:text-cyan-300 transition-colors">Beneficios</a>
+        <a href="#como-funciona" class="hover:text-cyan-300 transition-colors">Cómo Funciona</a>
+        <a href="#tecnologias" class="hover:text-cyan-300 transition-colors">Tecnologías</a>
+        <a href="#publico-objetivo" class="hover:text-cyan-300 transition-colors">Público Objetivo</a>
+        <a href="./index.html" class="text-emerald-400 hover:text-emerald-300 font-semibold">Abrir Agente AI</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: MENÚ MÓVIL, SIMULACIÓN INTERACTIVA DEL HERO Y REVEAL      -->
+  <!-- ===================================================================== -->
+  <script>
+    // Toggle del menú móvil
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const icon = document.getElementById('mobileMenuIcon');
+      const isHidden = menu.classList.contains('hidden');
+      if (isHidden) {
+        menu.classList.remove('hidden');
+        icon.classList.replace('fa-bars', 'fa-xmark');
+      } else {
+        menu.classList.add('hidden');
+        icon.classList.replace('fa-xmark', 'fa-bars');
+      }
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      const icon = document.getElementById('mobileMenuIcon');
+      menu.classList.add('hidden');
+      icon.classList.replace('fa-xmark', 'fa-bars');
+    }
+
+    // Simulación interactiva de pasos en el Hero
+    const HERO_STEPS = [
+      {
+        badge: 'ETAPA 1 • ENTRADA DE ARCHIVO',
+        title: 'Ventas_Trimestre.xlsx cargado',
+        summary: '1.240 filas y 6 columnas detectadas automáticamente (Fecha, Categoría, Ingresos, Unidades, Región, Margen).',
+        pill: 'Formato: Excel / CSV listo para diagnóstico',
+        pillColor: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
+      },
+      {
+        badge: 'ETAPA 2 • LIMPIEZA AUTOMÁTICA',
+        title: '4 duplicados y 7 celdas vacías detectados',
+        summary: 'DataMind AI depura filas repetidas e imputa valores nulos con el promedio estadístico sin perder registros clave.',
+        pill: 'Calidad de datos elevada de 84.2% a 100%',
+        pillColor: 'text-cyan-300 bg-cyan-500/10 border-cyan-500/30'
+      },
+      {
+        badge: 'ETAPA 3 • ESTADÍSTICAS Y GRÁFICAS',
+        title: 'Promedio: $16,840 | Máximo: $27,500',
+        summary: 'Genera gráficos de barras, líneas de tendencia y distribución con cálculo de media, mínimo, máximo y desviación estándar.',
+        pill: 'Visualización interactiva con Chart.js',
+        pillColor: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/30'
+      },
+      {
+        badge: 'ETAPA 4 & 5 • INSIGHTS Y CHAT IA',
+        title: '"¿Qué categoría impulsa el mayor crecimiento?"',
+        summary: 'El asistente responde en lenguaje natural destacando picos de rendimiento y recomendando acciones concretas.',
+        pill: 'Conclusiones y recomendaciones listas',
+        pillColor: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/30'
+      }
+    ];
+
+    let currentHeroStep = 0;
+
+    function setHeroStep(index) {
+      currentHeroStep = index;
+      const step = HERO_STEPS[index];
+
+      for (let i = 0; i < HERO_STEPS.length; i++) {
+        const el = document.getElementById(`sim-step-${i}`);
+        if (i === index) {
+          el.classList.add('pipeline-step-active');
+        } else {
+          el.classList.remove('pipeline-step-active');
+        }
+      }
+
+      document.getElementById('simDetailCard').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-mono font-bold tracking-wider text-cyan-400">${step.badge}</span>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${step.pillColor}">${step.pill}</span>
+        </div>
+        <h4 class="font-display font-bold text-white text-sm sm:text-base">${step.title}</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">${step.summary}</p>
+      `;
+    }
+
+    function cycleHeroSimulation() {
+      setHeroStep((currentHeroStep + 1) % HERO_STEPS.length);
+    }
+
+    // Inicializar simulación y animaciones de scroll
+    document.addEventListener('DOMContentLoaded', () => {
+      setHeroStep(0);
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          }
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+    });
+  </script>
+</body>
+</html>
